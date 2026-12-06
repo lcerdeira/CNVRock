@@ -23,6 +23,10 @@ env/
 assets/20260313_full_cnv_data_pf9.tsv
 assets/Pf_9_samples_20260227.txt
 
+# ── Downloaded reference genomes (fetched from NCBI, not authored here) ──────
+assets/HS11286.fasta
+assets/HS11286_plasmids_only.fasta
+
 # ── Derived reference files (rebuilt by hpc/build_*_reference.sh) ─────────────
 # The *_extended.fasta references are concatenations of component contigs that
 # ARE tracked, so committing them would duplicate the sequence. Their aligner
