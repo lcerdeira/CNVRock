@@ -23,6 +23,21 @@ env/
 assets/20260313_full_cnv_data_pf9.tsv
 assets/Pf_9_samples_20260227.txt
 
+# ── Derived reference files (rebuilt by hpc/build_*_reference.sh) ─────────────
+# The *_extended.fasta references are concatenations of component contigs that
+# ARE tracked, so committing them would duplicate the sequence. Their aligner
+# indices, dictionaries and interval lists are likewise generated, not authored.
+assets/**/*_extended.fasta
+assets/*_extended.fasta
+*_extended_1kb.interval_list
+*.fasta.amb
+*.fasta.ann
+*.fasta.bwt
+*.fasta.fai
+*.fasta.pac
+*.fasta.sa
+*.dict
+
 # ── Manuscript drafts (kept locally, not on GitHub) ───────────────────────────
 paper/
 *.docx

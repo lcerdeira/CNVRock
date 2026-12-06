@@ -7,7 +7,14 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --partition=normal
 
-# Index the S. aureus extended reference and emit the 1 kb interval list.
+# Build the S. aureus extended reference, index it, and emit the 1 kb
+# interval list.
+#
+# The extended FASTA is the USA300 FPR3757 chromosome concatenated with its
+# three native plasmids and pI258. It is NOT tracked in git, because it is a
+# byte-for-byte concatenation of five FASTAs that are: regenerating it here
+# keeps the repository free of 2.9 MB of duplicated sequence while leaving the
+# run reproducible from a fresh clone.
 #
 # The interval list is generated FROM the sequence dictionary rather than
 # from the FASTA directly, so the @SQ records (name, length, M5) are the ones
@@ -26,11 +33,37 @@ export PATH="$ENV_BIN:/home/lshlt19/miniconda3/bin:$PATH"
 
 module load bwa/0.718 samtools/1.20 gatk/4.6.0.0 java/20.0.1
 
-REF="$REPO_DIR/assets/saureus_ref/USA300_extended.fasta"
+REF_DIR="$REPO_DIR/assets/saureus_ref"
+REF="$REF_DIR/USA300_extended.fasta"
 DICT="${REF%.fasta}.dict"
-INTERVALS="$REPO_DIR/assets/saureus_ref/USA300_extended_1kb.interval_list"
+INTERVALS="$REF_DIR/USA300_extended_1kb.interval_list"
 
-[[ -f "$REF" ]] || { echo "missing reference: $REF" >&2; exit 1; }
+# Component contigs, in the order the extended reference expects them. The
+# chromosome must come first: downstream code takes NC_007793.1 as the
+# chromosomal track and treats every later contig as plasmid.
+COMPONENTS=(
+    "USA300_FPR3757_chromosome.fasta"   # NC_007793.1  chromosome
+    "NC_007790.1.fasta"                 # pUSA01
+    "NC_007791.1.fasta"                 # pUSA02  (tetK)
+    "NC_007792.1.fasta"                 # pUSA03  (mupA, ermC)
+    "NC_013319.1.fasta"                 # pI258   (blaZ, blaR1, blaI, ermB)
+)
+
+echo "== extended reference =="
+if [[ -f "$REF" ]]; then
+    echo "  present, reusing: $REF"
+else
+    for c in "${COMPONENTS[@]}"; do
+        [[ -f "$REF_DIR/$c" ]] || { echo "missing component: $REF_DIR/$c" >&2; exit 1; }
+    done
+    # Write to a temporary file first, so an interrupted run cannot leave a
+    # truncated FASTA behind that a later run would happily reuse.
+    tmp="$(mktemp "$REF_DIR/.USA300_extended.XXXXXX")"
+    for c in "${COMPONENTS[@]}"; do cat "$REF_DIR/$c" >> "$tmp"; done
+    mv "$tmp" "$REF"
+    echo "  built from ${#COMPONENTS[@]} contigs: $REF"
+fi
+grep -c "^>" "$REF" | xargs -I{} echo "  {} sequences"
 
 echo "== bwa index =="
 bwa index "$REF"
