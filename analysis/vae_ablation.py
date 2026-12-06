@@ -98,24 +98,55 @@ def load_mlst_loci(organism: str) -> pd.DataFrame:
     return loci
 
 
-def locus_bin_indices(loci: pd.DataFrame, n_bins: int,
-                      bin_size: int = 1000) -> list[list[int]]:
-    """Bin indices covered by each locus, one list per locus.
+def load_contig_table(path: Path):
+    """Return (chrom, start, end) arrays from a store's contigs.npy.
 
-    A locus spanning a bin boundary contributes both bins, so the per-locus
-    depth is the mean over the bins the gene actually occupies rather than
-    whichever single bin happens to hold its midpoint.
+    The stores write a numpy STRUCTURED array with named fields
+    ('chrom', 'start', 'end'). Treating it as a flat array of contig names
+    stringifies each record to "('HG941718.1', 1, 1000)", which then matches
+    no contig at all and silently costs the whole run. Older layouts are
+    still accepted so the function works against any store on disk.
+    """
+    raw = np.load(path, allow_pickle=True)
+    names = getattr(raw.dtype, "names", None)
+    if names and "chrom" in names:
+        return (np.array([str(c) for c in raw["chrom"]]),
+                raw["start"].astype(np.int64),
+                raw["end"].astype(np.int64))
+    arr = np.asarray(raw, dtype=object)
+    if arr.ndim == 2 and arr.shape[1] >= 3:                 # (n, 3) table
+        return (np.array([str(c) for c in arr[:, 0]]),
+                arr[:, 1].astype(np.int64),
+                arr[:, 2].astype(np.int64))
+    if arr.ndim == 1 and arr.size and isinstance(arr[0], (tuple, list)):
+        return (np.array([str(r[0]) for r in arr]),
+                np.array([int(r[1]) for r in arr], dtype=np.int64),
+                np.array([int(r[2]) for r in arr], dtype=np.int64))
+    # Contig names only: fall back to a fixed 1 kb grid.
+    chrom = np.array([str(c) for c in arr])
+    start = np.arange(len(chrom), dtype=np.int64) * 1000 + 1
+    return chrom, start, start + 999
+
+
+def locus_bin_indices(loci: pd.DataFrame, bin_start: np.ndarray,
+                      bin_end: np.ndarray) -> list[list[int]]:
+    """Bin indices overlapping each locus, one list per locus.
+
+    Indices come from the store's own bin coordinates rather than from
+    position // bin_size, so a store that does not start at position 1, or
+    that has been subset, still maps its loci correctly. A locus spanning a
+    bin boundary contributes both bins, so the per-locus depth is the mean
+    over the bins the gene actually occupies.
     """
     out = []
     for _, r in loci.iterrows():
-        lo = int(r["start"]) // bin_size
-        hi = int(r["end"]) // bin_size
-        idx = [b for b in range(lo, hi + 1) if 0 <= b < n_bins]
-        if not idx:
-            print(f"  WARNING: {r['locus']} falls outside the store "
-                  f"({r['start']}-{r['end']} vs {n_bins} bins) — dropped")
+        lo, hi = int(r["start"]), int(r["end"])
+        idx = np.flatnonzero((bin_start <= hi) & (bin_end >= lo))
+        if idx.size == 0:
+            print(f"  WARNING: {r['locus']} ({lo}-{hi}) overlaps no bin in "
+                  f"the store — dropped")
             continue
-        out.append(idx)
+        out.append(idx.tolist())
     if not out:
         raise SystemExit("no MLST locus maps into the store's bins")
     return out
@@ -167,23 +198,21 @@ def run_one(organism: str, args, rng) -> pd.DataFrame:
                                    allow_pickle=True)])
     contigs_p = store / "contigs.npy"
     if contigs_p.exists():
-        raw = np.load(contigs_p, allow_pickle=True)
-        # contigs.npy is either a flat array of contig names or an (n, 3)
-        # table of (chrom, start, end); take the first column either way.
-        names = np.asarray(raw)
-        if names.ndim > 1:
-            names = names[:, 0]
-        names = np.array([str(c) for c in names])
+        names, bin_start, bin_end = load_contig_table(contigs_p)
         m = names == contig
         if not m.any():
             raise SystemExit(
                 f"contig {contig} not present in {contigs_p.name}. "
                 f"Found: {sorted(set(names))[:8]}")
         counts = counts[:, m]
-        print(f"  restricted to {contig}: {int(m.sum()):,} bins")
+        bin_start, bin_end = bin_start[m], bin_end[m]
+        print(f"  restricted to {contig}: {int(m.sum()):,} bins "
+              f"({bin_start.min():,}-{bin_end.max():,} bp)")
     else:
         print(f"  WARNING: no contigs.npy — using all {counts.shape[1]:,} "
               f"bins, which may include plasmid contigs")
+        bin_start = np.arange(counts.shape[1], dtype=np.int64) * 1000 + 1
+        bin_end = bin_start + 999
 
     row = {s: i for i, s in enumerate(store_sids)}
     idx = [row.get(s, -1) for s in sample_ids]
@@ -196,9 +225,12 @@ def run_one(organism: str, args, rng) -> pd.DataFrame:
     xhat = np.load(result / "reconstructions.npy").astype(np.float32)
     nb = min(x.shape[1], xhat.shape[1])
     x, xhat = x[:, :nb], xhat[:, :nb]
+    # The bin coordinates must be truncated with the matrices, or a locus
+    # would be looked up against a bin index the data no longer has.
+    bin_start, bin_end = bin_start[:nb], bin_end[:nb]
     print(f"  observed depth {x.shape}, matched {len(keep)}/{len(sample_ids)}")
 
-    locus_bins = locus_bin_indices(loci, nb)
+    locus_bins = locus_bin_indices(loci, bin_start, bin_end)
     print(f"  MLST denominator: {len(locus_bins)} loci, "
           f"{sum(len(b) for b in locus_bins)} bins")
 
