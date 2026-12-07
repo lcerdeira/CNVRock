@@ -1,0 +1,4 @@
+organism	contig	start	end	strand	length	product
+saureus	NC_007791.1	3369	4313	+	945	replication initiation factor domain-containing protein
+saureus	NC_007792.1	101	1060	+	960	replication initiator protein A
+saureus	NC_013319.1	26526	27470	+	945	replication initiator protein A
