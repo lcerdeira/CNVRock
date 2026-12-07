@@ -1,0 +1,11 @@
+gene	arm	n_carriers	n_defined	median	iqr	p95
+tetK	chrom (pipeline)	316	316	4.259	16.151	33.491
+tetK	rep (reviewer)	316	316	1.061	0.131	1.835
+mupA	chrom (pipeline)	128	128	1.827	1.182	4.291
+mupA	rep (reviewer)	128	128	1.727	10.667	31.49
+ermC	chrom (pipeline)	602	602	16.352	17.203	57.51
+ermC	rep (reviewer)	602	535	300.041	2234.109	35625.4
+blaZ	chrom (pipeline)	2151	2151	1.101	1.577	5.266
+blaZ	rep (reviewer)	2151	1897	3.694	5.017	749.067
+ermB	chrom (pipeline)	15	15	1.179	0.639	3.36
+ermB	rep (reviewer)	15	14	2.426	3.323	14.191

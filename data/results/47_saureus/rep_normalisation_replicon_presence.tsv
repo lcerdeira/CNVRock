@@ -1,0 +1,6 @@
+gene	contig	n_carriers	rep_pcn_median	gene_pcn_median	pct_carriers_replicon_absent
+tetK	NC_007791.1	316	3.945	4.259	0.6
+mupA	NC_007792.1	128	1.024	1.827	25.8
+ermC	NC_007792.1	602	0.047	16.352	85.0
+blaZ	NC_013319.1	2151	0.495	1.101	29.8
+ermB	NC_013319.1	15	0.474	1.179	13.3
