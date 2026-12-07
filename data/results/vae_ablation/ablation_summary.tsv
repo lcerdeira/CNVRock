@@ -1,0 +1,13 @@
+organism	baseline	noise_floor_MAD	spikein_MAE	spikein_RMSE	false_amp_rate	n_spikes
+ecoli	A_simple_median	0.1568	0.2011	1.0005	0.00905	1534
+ecoli	B_mlst_7locus	0.1459	0.2334	1.0104	0.00635	1534
+ecoli	B_mlst_binmean	0.1468	0.2146	1.0048	0.00621	1536
+ecoli	C_vae	0.1329	0.2208	1.9664	0.04709	1438
+kpsc	A_simple_median	0.1341	0.2224	0.813	0.00429	1524
+kpsc	B_mlst_7locus	0.1221	0.25	0.8447	0.00211	1524
+kpsc	B_mlst_binmean	0.1249	0.2443	0.8323	0.00202	1524
+kpsc	C_vae	0.1118	0.1869	0.71	0.00981	1484
+saureus	A_simple_median	0.1214	0.2132	0.6821	0.02723	1472
+saureus	B_mlst_7locus	0.1169	0.2654	0.7451	0.00806	1472
+saureus	B_mlst_binmean	0.1183	0.2412	0.7317	0.00702	1473
+saureus	C_vae	0.1077	0.1932	1.4735	0.02248	1449

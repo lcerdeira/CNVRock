@@ -1,0 +1,3 @@
+arm	auc	mcc	best_mcc	best_thr	fnr	ppv	noise_floor	n
+VAE (pipeline)	0.9982	0.973	0.994	0.305	0.02	0.996	0.1185	2962
+MLST 7-locus	0.9973	0.941	0.994	0.243	0.048	0.996	0.116	2960
