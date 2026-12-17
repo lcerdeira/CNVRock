@@ -226,7 +226,8 @@ def main() -> None:
             return {
                 "median": round(float(np.median(a)), 3),
                 "bias":   round(float(np.median(a) / f - 1), 3),   # relative
-                "mae":    round(float(np.median(np.abs(a - f))), 3),
+                # Median, not mean: one divide-by-near-zero replicate would dominate a mean.
+                "medae":  round(float(np.median(np.abs(a - f))), 3),
                 "rmse":   round(float(np.sqrt(np.mean((a - f) ** 2))), 3),
                 "n":      int(a.size),
             }
@@ -234,9 +235,9 @@ def main() -> None:
         spike_rows.append({
             "spike_factor": f,
             "VAE_median": sv["median"], "VAE_bias": sv["bias"],
-            "VAE_mae": sv["mae"], "VAE_rmse": sv["rmse"],
+            "VAE_medae": sv["medae"], "VAE_rmse": sv["rmse"],
             "MLST_median": sm["median"], "MLST_bias": sm["bias"],
-            "MLST_mae": sm["mae"], "MLST_rmse": sm["rmse"],
+            "MLST_medae": sm["medae"], "MLST_rmse": sm["rmse"],
         })
 
     sp = pd.DataFrame(spike_rows)

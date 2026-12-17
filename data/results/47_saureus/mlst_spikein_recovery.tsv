@@ -1,4 +1,4 @@
-spike_factor	VAE_median	VAE_bias	VAE_mae	VAE_rmse	MLST_median	MLST_bias	MLST_mae	MLST_rmse
+spike_factor	VAE_median	VAE_bias	VAE_medae	VAE_rmse	MLST_median	MLST_bias	MLST_medae	MLST_rmse
 1.25	1.271	0.016	0.113	0.311	1.114	-0.108	0.149	0.267
 1.5	1.501	0.001	0.145	0.337	1.337	-0.109	0.2	0.328
 2.0	2.031	0.016	0.199	0.481	1.804	-0.098	0.262	0.446
