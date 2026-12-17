@@ -1,37 +1,70 @@
 cff-version: 1.2.0
 message: "If you use CNVRock, please cite it as below."
 type: software
-title: "CNVRock: AMR gene copy-number variation in Klebsiella pneumoniae using variational autoencoders"
-version: "0.1.0"
-date-released: "2025"
+title: "CNVRock: a portable short-read pipeline for antimicrobial-resistance gene copy number in bacteria and fungi"
+version: "1.0.0"
+# NOTE: update date-released to the date of the tagged release that
+# accompanies publication. 2026-12-17 is when this metadata was aligned with
+# the manuscript and the Zenodo deposits, not a formal release date.
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/lcerdeira/CNVRock"
+url: "https://cnvrock.readthedocs.io/"
 
 authors:
   - family-names: Cerdeira
-    given-names: Louise
+    given-names: "Louise T."
     affiliation: "London School of Hygiene & Tropical Medicine"
-    orcid: "https://orcid.org/0000-0000-0000-0000"  # replace with your ORCID
+    orcid: "https://orcid.org/0000-0002-4495-2615"
+  - family-names: Couto
+    given-names: Natacha
+    affiliation: "London School of Hygiene & Tropical Medicine"
+    orcid: "https://orcid.org/0000-0002-9152-5464"
+  - family-names: Holt
+    given-names: "Kathryn E."
+    affiliation: "London School of Hygiene & Tropical Medicine"
+    orcid: "https://orcid.org/0000-0003-3949-2471"
+
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.19478464"
+    description: "Trained model checkpoints"
 
 abstract: >
-  CNVRock detects antimicrobial resistance gene copy-number variation in
-  Klebsiella pneumoniae Species Complex (KpSC) whole-genome sequencing data.
-  A convolutional variational autoencoder learns a low-dimensional
-  representation of genome-wide read depth; a Gaussian HMM segments latent
-  trajectories into copy-number states; gene-specific callers convert those
-  states into per-gene calls for both chromosomal genes (blaSHV) and
-  plasmid-borne resistance genes (blaKPC, blaNDM, blaCTX-M, qnrB, blaOXA-48,
-  aac(6')-Ib-cr). Applied to 547 KpSC short-read samples from the
-  AllTheBacteria catalog, CNVRock achieves MCC ≥ 0.82 across all evaluated
-  genes.
+  CNVRock measures antimicrobial-resistance gene copy number from short reads,
+  a gene dosage that presence/absence callers and their assemblies discard. A
+  1D convolutional variational autoencoder learns a low-dimensional
+  representation of genome-wide read depth; a Gaussian hidden Markov model
+  segments the reconstruction residual into copy-number states; gene-specific
+  callers convert those states into per-gene calls for chromosomal genes and
+  for plasmid-borne genes, where plasmid copy number per cell is the
+  multi-mapping gene depth over the uniquely-mapping chromosomal median.
+
+  The pipeline is organism-agnostic: only the reference and the gene panel
+  change between organisms. In a Klebsiella pneumoniae species complex cohort
+  drawn from AllTheBacteria (77,906 eligible genomes) it reaches Matthews
+  correlation coefficient 0.98 for blaKPC detection and resolves blaSHV dosage
+  to 85 copies, validated against independent long-read depth (r = 0.96). It
+  transfers to Escherichia coli (n = 2,390, blaSHV MCC 0.90), to the
+  Gram-positive Staphylococcus aureus (n = 2,962, mecA MCC 0.97), to
+  Acinetobacter baumannii efflux and carbapenemase dosage (n = 1,451), and
+  across the bacterial-fungal divide to Candida auris, where ERG11 gain is
+  measured in 13.4% of 4,871 isolates and is invisible to presence callers
+  because ERG11 is universal.
 
 keywords:
   - antimicrobial resistance
   - copy number variation
-  - Klebsiella pneumoniae
-  - variational autoencoder
-  - whole genome sequencing
+  - gene dosage
   - plasmid copy number
+  - short-read sequencing
+  - variational autoencoder
+  - hidden Markov model
+  - Klebsiella pneumoniae
+  - Escherichia coli
+  - Staphylococcus aureus
+  - Acinetobacter baumannii
+  - Candida auris
 
 references:
   - type: dataset
