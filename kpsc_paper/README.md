@@ -51,13 +51,41 @@ KpSC biology, and stay with the methods paper:
   (Pearson r = 0.96, n = 255). This is the only external validation of the
   copy-number *values* anywhere in the project. Removing it would leave the
   methods paper with no orthogonal validation at all.
-- `analysis/vae_ablation.py` — the three-way baseline ablation (genome-wide
-  median vs 200 housekeeping bins vs Conv-VAE). It exists because an earlier
-  reviewer asked whether the learned baseline earns its place, and it is the
-  direct evidence bearing on the current reviewer's proposal to normalise on
-  7 MLST loci. The housekeeping baseline lost on all three metrics
-  (noise floor 0.151 vs 0.112; spike-in RMSE 1.038 vs 0.710; false-amp rate
-  0.031 vs 0.010) — and 7 loci is a sparser version of that baseline.
+- `analysis/vae_ablation.py` — the baseline ablation. It exists because an
+  earlier reviewer asked whether the learned baseline earns its place, and it
+  is the direct evidence bearing on the later reviewer's proposal to normalise
+  on the 7 MLST loci.
+
+  **Numbers here were corrected on 2026-12-17.** This entry previously cited a
+  200-housekeeping-bin comparator (noise floor 0.151, spike-in RMSE 1.038,
+  false-amp 0.031) and concluded that it "lost on all three metrics" and that
+  7 loci is "a sparser version of that baseline". That comparator no longer
+  exists and the conclusion does not survive the rerun. The ablation now
+  compares four baselines — `A_simple_median`, `B_mlst_7locus` (the reviewer's
+  stated protocol: per-locus mean, then the median across the seven),
+  `B_mlst_binmean` (aggregation sensitivity check) and `C_vae` — on three
+  organisms rather than KpSC alone, because a result from one clade cannot
+  show whether it is a property of the method or of the clade.
+
+  Current results (`data/results/vae_ablation/ablation_summary.tsv`), VAE
+  against the reviewer's 7-locus arm:
+
+  | Metric | *E. coli* | KpSC | *S. aureus* | Replicates? |
+  |---|---|---|---|---|
+  | Noise floor (MAD) | −8.9% | −8.4% | −7.9% | **yes, VAE wins everywhere** |
+  | False-amplification | **7.4× worse** | **4.6× worse** | **2.8× worse** | **yes, MLST wins everywhere** |
+  | Spike-in MAE | −5.4% | −25.2% | −27.2% | VAE beats the MLST arm everywhere, but `A_simple_median` wins outright in *E. coli* |
+  | Spike-in RMSE | **+94.6%** | −15.9% | **+97.8%** | **no** — VAE ~2× worse in two of three |
+
+  So the honest reading is the opposite of the old one on one metric: the MLST
+  baseline has the **lowest false-amplification rate in all three organisms**,
+  and `B_mlst_binmean` is the outright winner on that metric everywhere. The
+  VAE's advantage is real but confined to the noise floor. Spike-in recovery
+  does not replicate across clades in either direction.
+
+  Consequence for the methods paper: for detection the reviewer is right, the
+  relevant claims were rewritten, and **"deep-learning" was dropped from the
+  title**. Do not cite this entry's former framing in the KpSC paper.
 - `analysis/percall_uncertainty.py`, `threshold_sensitivity.py`,
   `mc_dropout_uncertainty.py`, `latent_intrinsic_dim.py` — per-call CIs,
   threshold calibration, uncertainty and latent-dimension ablation.
