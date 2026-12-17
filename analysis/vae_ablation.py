@@ -25,8 +25,9 @@ Three rigorous, non-circular metrics:
   2. SPIKE-IN RECOVERY — inject a known copy number f into random regions
      of random samples (the validation design CCNE itself used), recompute
      r, and measure how accurately each baseline recovers f. Reported as
-     MAE as well as RMSE: a single divide-by-near-zero replicate sends RMSE
-     to infinity, so an outlier-sensitive metric cannot arbitrate alone.
+     MedAE (the MEDIAN absolute error) as well as RMSE: a single
+     divide-by-near-zero replicate sends RMSE to infinity, so an
+     outlier-sensitive metric cannot arbitrate alone.
 
   3. FALSE-AMPLIFICATION RATE — in NON-spiked control bins, the fraction
      called amplified (r > 1.75). A noisy baseline manufactures spurious
@@ -285,7 +286,8 @@ def run_one(organism: str, args, rng) -> pd.DataFrame:
             "organism": organism,
             "baseline": k,
             "noise_floor_MAD": round(nf[k], 4),
-            "spikein_MAE": round(float(np.median(np.abs(err))), 4),
+            # Median, not mean: one divide-by-near-zero replicate would dominate a mean.
+            "spikein_MedAE": round(float(np.median(np.abs(err))), 4),
             "spikein_RMSE": round(float(np.sqrt(np.mean(err ** 2))), 4),
             "false_amp_rate": round(fa[k], 5),
             "n_spikes": int(ok.sum()),
@@ -295,7 +297,7 @@ def run_one(organism: str, args, rng) -> pd.DataFrame:
     print(out.to_string(index=False))
     # winner per metric (lower is better for all of them)
     print("  best per metric (lower=better):")
-    for col in ["noise_floor_MAD", "spikein_MAE", "spikein_RMSE",
+    for col in ["noise_floor_MAD", "spikein_MedAE", "spikein_RMSE",
                 "false_amp_rate"]:
         print(f"    {col:18s} -> {out.loc[out[col].idxmin(), 'baseline']}")
     return out

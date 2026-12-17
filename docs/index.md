@@ -62,6 +62,6 @@ copy-number values themselves.
 ```{note}
 This documentation is built automatically by Read the Docs on every push to
 `main`. The KpSC scaling study and the evolutionary analyses (selection
-dynamics, genome-wide scan, co-occurrence) now live under `kpsc_paper/`,
+dynamics, co-occurrence) now live under `kpsc_paper/`,
 where they are being prepared as a separate manuscript.
 ```

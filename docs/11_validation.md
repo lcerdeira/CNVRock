@@ -106,6 +106,13 @@ Script: `analysis/percall_uncertainty.py`.
 
 ## Multi-reference chromosomal calling (*K. variicola*)
 
+```{note}
+This analysis is **not part of the CNVRock methods manuscript**. It was
+moved to the companion *K. pneumoniae* paper, and its scripts now live under
+`kpsc_paper/`. It is documented here because it bounds a stated limitation of
+the chromosomal caller.
+```
+
 Chromosomal *blaSHV* is called only for *K. pneumoniae* and
 *K. quasipneumoniae*, because *K. variicola* carries the LEN-family homolog
 at the syntenic locus and its reads cross-map onto the HS11286 *blaSHV*
@@ -128,9 +135,17 @@ centres on single-copy. The ρ = 0.45 also shows the HS11286 *blaSHV* value
 these isolates receive is a distorted proxy rather than pure noise — which
 is why they are excluded rather than reinterpreted.
 
-Scripts: `analysis/kvariicola_multiref.py`, `hpc/kvariicola_blalen.sh`.
+Scripts: `kpsc_paper/analysis/kvariicola_multiref.py`,
+`kpsc_paper/hpc/kvariicola_blalen.sh`.
 
 ## Temporal trend in amplification
+
+```{note}
+This analysis is **not part of the CNVRock methods manuscript**. It was
+moved to the companion *K. pneumoniae* paper, together with the per-gene
+birth-death (λ/μ) estimates whose steady-state assumption it tests. Its
+script now lives under `kpsc_paper/`.
+```
 
 The per-gene λ/μ ratios are steady-state estimates, which is only reasonable
 if amplification prevalence is not drifting over calendar time. We fitted a
@@ -155,7 +170,7 @@ reflect ascertainment as much as biology. A confounder-adjusted
 hierarchical model remains future work.
 ```
 
-Script: `analysis/temporal_amplification.py`.
+Script: `kpsc_paper/analysis/temporal_amplification.py`.
 
 ## What these analyses do not establish
 

@@ -1,4 +1,4 @@
-organism	baseline	noise_floor_MAD	spikein_MAE	spikein_RMSE	false_amp_rate	n_spikes
+organism	baseline	noise_floor_MAD	spikein_MedAE	spikein_RMSE	false_amp_rate	n_spikes
 ecoli	A_simple_median	0.1568	0.2011	1.0005	0.00905	1534
 ecoli	B_mlst_7locus	0.1459	0.2334	1.0104	0.00635	1534
 ecoli	B_mlst_binmean	0.1468	0.2146	1.0048	0.00621	1536

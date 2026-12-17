@@ -74,7 +74,7 @@ KpSC biology, and stay with the methods paper:
   |---|---|---|---|---|
   | Noise floor (MAD) | −8.9% | −8.4% | −7.9% | **yes, VAE wins everywhere** |
   | False-amplification | **7.4× worse** | **4.6× worse** | **2.8× worse** | **yes, MLST wins everywhere** |
-  | Spike-in MAE | −5.4% | −25.2% | −27.2% | VAE beats the MLST arm everywhere, but `A_simple_median` wins outright in *E. coli* |
+  | Spike-in MedAE | −5.4% | −25.2% | −27.2% | VAE beats the MLST arm everywhere, but `A_simple_median` wins outright in *E. coli* |
   | Spike-in RMSE | **+94.6%** | −15.9% | **+97.8%** | **no** — VAE ~2× worse in two of three |
 
   So the honest reading is the opposite of the old one on one metric: the MLST
