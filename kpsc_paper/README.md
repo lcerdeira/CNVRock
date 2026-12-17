@@ -16,20 +16,36 @@ across organisms?). They are two papers.
 | Script | Question |
 |---|---|
 | `analysis/birth_death_cnv.py` | lambda/mu birth-death estimates — is amplification under selection? |
-| `analysis/genome_wide_cnv_scan.py` | genome-wide copy-ratio x phenotype scan |
-| `analysis/annotate_scan_candidates.py`, `scan_candidate_mge.py` | functional / mobile-element annotation of scan hits |
 | `analysis/cnv_cooccurrence_network.py`, `cnv_cooccurrence_v2.py` | plasmid exclusion and co-amplification modules |
 | `analysis/cnv_st_mixedmodel.py` | CNV x sequence-type association |
 | `analysis/temporal_amplification.py` | calendar-time trend in amplification prevalence |
 | `analysis/kvariicola_multiref.py` | K. variicola blaLEN multi-reference calling |
 | `analysis/porin_cnv_analysis.py` | KpSC porin copy number |
-| `hpc/*` | scan, Kleborate GT and K. variicola HPC jobs |
+| `hpc/*` | Kleborate GT and K. variicola HPC jobs |
 | `docs/08_scaling_study.md` | 5K/10K/20K scaling study |
 
 ## What deliberately did NOT move
 
 The following were run on KpSC data but are **methodological validation**, not
 KpSC biology, and stay with the methods paper:
+
+- `analysis/genome_wide_cnv_scan.py`, `annotate_scan_candidates.py`,
+  `scan_candidate_mge.py` and `hpc/run_genome_wide_scan.sh` — the unbiased
+  genome-wide scan. These were moved here on 2026-07-22 and **moved back on
+  2026-12-17**. The methods paper retains the scan as Figure 8 and Table 5,
+  reframed as a demonstration that the pipeline recovers a known resistance
+  locus without being given its coordinates, with the evolutionary framing
+  ("soft sweep", "convergent selection", "signature of recent positive
+  selection") removed. The *evolutionary* reading of the scan — what the
+  amplification pattern says about selection — remains this paper's to make,
+  and will need its own run or its own framing rather than these scripts'
+  current output.
+
+  The 2026-07-22 move had also broken them: `annotate_scan_candidates.py`
+  resolves its paths with `parents[1]`, which under `kpsc_paper/analysis/`
+  pointed at `kpsc_paper/data/...` instead of the repo root, and
+  `run_genome_wide_scan.sh` invokes `python3 analysis/genome_wide_cnv_scan.py`,
+  a path that had ceased to exist. Both work again from `analysis/`.
 
 - `analysis/longread_depth_validation.py` — the ONT long-read agreement
   (Pearson r = 0.96, n = 255). This is the only external validation of the

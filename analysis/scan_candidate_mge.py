@@ -29,7 +29,7 @@ import subprocess, shutil, os, glob, re
 from pathlib import Path
 import pandas as pd
 
-REPO   = Path("/home/lshlt19/CNVRock")
+REPO   = Path(__file__).resolve().parents[1]
 FASTA  = REPO / "assets/HS11286.fasta"
 CHROM  = "NC_016845.1"
 LOCI   = REPO / "data/results/cnv_scan_phase_e/candidate_annotation_per_locus.tsv"
