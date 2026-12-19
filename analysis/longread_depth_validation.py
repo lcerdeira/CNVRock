@@ -106,7 +106,11 @@ def main() -> None:
     ax.legend(fontsize=9, frameon=False)
     ax.grid(lw=0.3, alpha=0.4)
     fig.tight_layout()
-    fig.savefig(OUT / "longread_depth_validation.png", dpi=300)
+    # 330, not 300. At 300 dpi and 6.2 in native this figure landed at
+    # 295.3 dpi once placed in the 6.299 in column -- inside the 5 dpi
+    # slack the page-resolution floor allows for EMU rounding, which is
+    # not what that slack is for.
+    fig.savefig(OUT / "longread_depth_validation.png", dpi=330)
     print(f"\nSaved {OUT}/longread_depth_validation.png and joined TSV")
 
 

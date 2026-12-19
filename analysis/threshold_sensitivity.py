@@ -72,7 +72,13 @@ def main() -> None:
     gt = pd.read_csv(GT, sep="\t")
 
     thresholds = np.round(np.arange(0.05, 1.55, 0.05), 2)
-    fig, ax = plt.subplots(figsize=(7.6, 5.4))
+    # Sized for the supplement's portrait column (6.299 in) rather than for a
+    # screen. At 7.6 in native the 7.5 pt legend rendered at 7.5 x 6.299/7.6 =
+    # 6.22 pt once build_supplementary.py placed it, under the 7.0 pt
+    # publication floor, and no font change inside the figure could recover
+    # that -- the loss happens at placement. Drawing it at column width means
+    # the placement barely scales it.
+    fig, ax = plt.subplots(figsize=(6.3, 4.8))
     summary = []
     for fam, (cols, gtcol) in FAMILIES.items():
         if gtcol not in gt.columns:
@@ -100,10 +106,15 @@ def main() -> None:
     ax.set_ylabel("Matthews correlation coefficient (MCC)", fontsize=10)
     ax.set_title("Detection robustness: MCC vs PCN threshold, per gene family\n"
                  "(10K tier vs AMRFinder+ presence)", fontsize=11, fontweight="bold")
-    ax.legend(fontsize=7.5, frameon=False, ncol=2)
+    # Legend BELOW the axes, not inside them. Inside, the operating-threshold
+    # rule ran through the "blaCTX-M" entry; giving it a white backing fixed
+    # that by covering the aac6-Ib-cr curve, which is worse -- a legend may
+    # not hide the data it describes. Outside the axes it obscures nothing.
+    ax.legend(fontsize=7.5, ncol=3, frameon=False,
+              loc="upper center", bbox_to_anchor=(0.5, -0.13))
     ax.grid(lw=0.3, alpha=0.4)
     fig.tight_layout()
-    fig.savefig(OUT / "threshold_sensitivity.png", dpi=300)
+    fig.savefig(OUT / "threshold_sensitivity.png", dpi=330)
 
     res = pd.DataFrame(summary).sort_values("roc_auc", ascending=False)
     res.to_csv(OUT / "threshold_sensitivity.tsv", sep="\t", index=False)
