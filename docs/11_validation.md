@@ -41,7 +41,7 @@ recovery (9/10), not the correlation coefficient alone.
 
 Scripts: `analysis/longread_depth_validation.py`, `hpc/longread_ont_depth.sh`.
 
-## Detection robustness to threshold choice
+## Sensitivity to the detection threshold
 
 A detection pipeline that only works at one hand-tuned cut-off is fragile.
 We swept the presence threshold across its full range for every gene family
@@ -60,8 +60,13 @@ presence.
 | *blaCTX-M* | 2 724 | 0.915 | 0.606 | 0.45 |
 
 Mean ROC AUC is **0.976** across the six families (*n* = 6 235 evaluable
-samples each). The MCC curves are flat around the operating threshold, so
-detection rests on genuine separability rather than a finely tuned cut-off.
+samples each). Note what that number does and does not say: ROC AUC scores
+the ranking of the continuous PCN, averaged over all thresholds, so a high
+value does not by itself mean performance is insensitive to where the
+threshold is set. The MCC column is what answers that, and it varies by
+family — *blaKPC* and *qnrB* lose almost nothing at the operating threshold,
+while *blaNDM* and *blaCTX-M* sit well below their own optima, which is why
+per-gene calibrated thresholds are worth the small extra step.
 *blaCTX-M* is the weakest family, for the cross-mapping reason documented in
 [Evaluation](07_evaluation.md).
 

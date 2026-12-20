@@ -4,12 +4,16 @@ Threshold-sensitivity / ROC analysis for CNVRock detection calls (10K KpSC).
 
 Reviewer concern: the per-gene absent/amplified thresholds (plasmid PCN
 absent 0.20; chromosomal CRR amplified 1.75) could look ad hoc. This script
-shows the calls are robust to threshold choice by reporting, per gene family:
+characterises how the calls depend on that choice by reporting, per gene
+family:
 
-  - ROC AUC of the continuous PCN separating AMRFinder+ present vs absent
-    (threshold-independent separability), and
-  - the MCC-vs-threshold curve, with the operating threshold marked, to show
-    it sits on the plateau of near-optimal MCC rather than a sharp peak.
+  - ROC AUC of the continuous PCN separating AMRFinder+ present vs absent.
+    This is a property of the ranking, averaged over all thresholds, so a
+    high value does NOT establish that performance is insensitive to where
+    the threshold is set -- discrimination and threshold robustness are
+    different properties, and only the second is what the curve below shows.
+  - the MCC-vs-threshold curve, with the operating threshold marked, so the
+    sensitivity of each family to that choice can be read off directly.
 
     python3 analysis/threshold_sensitivity.py
 """
@@ -104,7 +108,11 @@ def main() -> None:
                label=f"operating PCN threshold {PCN_ABSENT_THRESH}")
     ax.set_xlabel("PCN presence threshold", fontsize=10)
     ax.set_ylabel("Matthews correlation coefficient (MCC)", fontsize=10)
-    ax.set_title("Detection robustness: MCC vs PCN threshold, per gene family\n"
+    # Not "Detection robustness": the panel shows MCC against threshold, and
+    # three of the six families lose measurable MCC at the operating point.
+    # The panel title is drawn inside the PNG, so leaving it would have put
+    # the figure in contradiction with its own caption.
+    ax.set_title("MCC vs PCN presence threshold, per gene family\n"
                  "(10K tier vs AMRFinder+ presence)", fontsize=11, fontweight="bold")
     # Legend BELOW the axes, not inside them. Inside, the operating-threshold
     # rule ran through the "blaCTX-M" entry; giving it a white backing fixed
